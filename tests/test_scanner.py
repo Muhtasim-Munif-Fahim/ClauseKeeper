@@ -35,3 +35,19 @@ def test_health_endpoint(client):
     body = resp.json()
     assert body["status"] == "ok"
     assert body["stripe_enabled"] is False
+
+
+def test_scanner_flags_missing_last_updated():
+    """A policy with no 'last updated' date stamp should have that clause missing."""
+    result = scan_text("We collect your email address. You can request deletion. GDPR.")
+    lu = [r for r in result["results"] if r["key"] == "last_updated"]
+    assert len(lu) == 1
+    assert lu[0]["status"] == "missing"
+
+
+def test_scanner_detects_present_last_updated():
+    """A policy with a 'last updated' line should have that clause present."""
+    result = scan_text("Last updated: June 15, 2026. We collect your email address.")
+    lu = [r for r in result["results"] if r["key"] == "last_updated"]
+    assert len(lu) == 1
+    assert lu[0]["status"] == "present"
