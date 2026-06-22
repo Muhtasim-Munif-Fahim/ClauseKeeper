@@ -8,7 +8,7 @@ import json
 import os
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Canonical env var is CLAUSEKEEPER_DB; fall back to the legacy POLICYFRESH_DB so
 # existing deployments keep working, then to a local clausekeeper.db default.
@@ -74,7 +74,7 @@ def init_db():
 
 # ---------------------------------------------------------------- users
 def _now() -> str:
-    return datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    return datetime.now(timezone.utc).isoformat(timespec="seconds") + "Z"
 
 
 def _row_to_user(row):
